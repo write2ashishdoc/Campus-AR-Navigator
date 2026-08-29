@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  fallback.html -- the non-camera text/map route screen.
+
+  This page renders the SAME underlying route/checkpoint data as ar.html
+  (via the shared data-service.js / route-service.js modules) but as plain
+  HTML, with no camera or 3D content at all. It exists so the app is fully
+  usable when a user denies camera access, is on an unsupported device, or
+  simply prefers not to use AR -- see spec section 6 ("Plain map fallback",
+  a MUST-HAVE feature) and section 18's error-handling table, where every
+  camera-related failure links back here.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Route (No Camera) - Campus WebAR Navigator</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="app-header">
+      <span class="app-header__logo" aria-hidden="true">🗺</span>
+      <div>
+        <p class="app-header__name">Campus WebAR Navigator</p>
+        <p class="app-header__tagline">Text / map view (no camera used)</p>
+      </div>
+    </header>
+
+    <!-- Filled in by js/ui.js -> renderCurrentLocation() -->
+    <section id="current-location" aria-live="polite">
+      <p class="status status--info">Loading your location…</p>
+    </section>
+
+    <!-- Filled in by js/fallback-app.js with either a route-card (in
+         progress toward a destination) or an info-card (already arrived). -->
+    <section id="route-details"></section>
+
+    <section>
+      <!-- Only used when no destination is selected yet, mirroring
+           index.html's destination menu -- lets this page double as a
+           camera-free home screen too. -->
+      <div id="destination-menu" class="destination-menu"></div>
+    </section>
+
+    <div class="link-row">
+      <a id="restart-link" class="btn btn--ghost" href="index.html">Back to menu</a>
+      <a id="try-ar-link" class="btn btn--primary" href="ar.html" hidden>Try AR view</a>
+    </div>
+
+    <footer class="app-footer">
+      Static WebAR project &middot; No account, backend, or database required.
+    </footer>
+  </main>
+
+  <script type="module" src="js/fallback-app.js"></script>
+</body>
+</html>

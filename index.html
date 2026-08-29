@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  index.html -- the checkpoint "landing page".
+
+  This is the page every printed QR code ultimately opens. A QR code encodes
+  a URL such as:
+      https://your-site.example/?checkpoint=main-gate
+  The `?checkpoint=main-gate` part is read by js/app.js (see the <script>
+  tag at the bottom) to look up campus data and figure out what to show --
+  there is no login, session, or server involved, matching the "static
+  project" architecture described in the spec (sections 1 and 9).
+
+  Responsibilities of this page (see spec section 13):
+    - Show which checkpoint the user is standing at.
+    - If that checkpoint is itself a destination (e.g. the Library), show
+      its information card.
+    - List nearby destinations the user can navigate to from here.
+    - Offer a "no camera" fallback link at all times.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- width=device-width + initial-scale=1 is required for the page to
+       render at a sensible size on a phone instead of a "zoomed out
+       desktop" view -- essential for any mobile-first site. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Campus WebAR Navigator</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="app-header">
+      <span class="app-header__logo" aria-hidden="true">🧭</span>
+      <div>
+        <p class="app-header__name">Campus WebAR Navigator</p>
+        <p class="app-header__tagline">QR checkpoint wayfinding</p>
+      </div>
+    </header>
+
+    <!-- Section 19: persistent safety reminder, shown on every page. -->
+    <p class="safety-banner">
+      Stay aware of your surroundings. Do not use AR while crossing roads, stairs, or vehicle areas.
+    </p>
+
+    <!-- Filled in by js/ui.js -> renderCurrentLocation() -->
+    <section id="current-location" aria-live="polite">
+      <p class="status status--info">Loading your location…</p>
+    </section>
+
+    <!-- Filled in by js/ui.js -> renderInfoCard(), only when the scanned
+         checkpoint is itself a destination (e.g. Library). Empty otherwise. -->
+    <section id="info-card-slot"></section>
+
+    <section>
+      <h2 style="font-size:14px;margin:0 0 8px;color:#5a6072;">Where would you like to go?</h2>
+      <!-- Filled in by js/ui.js -> renderDestinationMenu() -->
+      <div id="destination-menu" class="destination-menu"></div>
+    </section>
+
+    <div class="link-row">
+      <!-- Section 6: "Plain map fallback" -- always available, even before
+           the user tries AR at all. href is set by js/app.js once the
+           checkpoint id is known. -->
+      <a id="fallback-link" class="btn btn--ghost" href="fallback.html">View without camera</a>
+    </div>
+
+    <footer class="app-footer">
+      Static WebAR project &middot; No account, backend, or database required.
+    </footer>
+  </main>
+
+  <!-- type="module" lets app.js use ES `import`/`export` to pull in the
+       other js/*.js files as clean, separate modules instead of one giant
+       script or manually-ordered <script> tags. -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

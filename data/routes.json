@@ -1,0 +1,182 @@
+{
+  "_comment": "Each route is a SINGLE HOP: 'from the checkpoint the user just scanned, walk this one instruction to reach the next checkpoint'. This is why the same destination (e.g. library) appears in more than one route entry -- one entry per possible starting checkpoint. When the user reaches the nextCheckpointId and it is not the final destination yet, they scan the next QR code and the app looks up a NEW route entry using that new checkpoint as the starting point. This checkpoint-by-checkpoint design is what section 5 of the spec calls 'checkpoint-based navigation'.",
+
+  "routes": [
+    {
+      "id": "main-gate_to_library",
+      "fromCheckpointId": "main-gate",
+      "toDestinationId": "library",
+      "title": "Main Gate to Central Library",
+      "estimatedWalk": "2 minutes",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Walk straight toward the Administration Block.",
+          "distanceText": "Approximately 80 m",
+          "direction": "forward",
+          "nextCheckpointId": "admin-junction"
+        }
+      ]
+    },
+    {
+      "id": "admin-junction_to_library",
+      "fromCheckpointId": "admin-junction",
+      "toDestinationId": "library",
+      "title": "Admin Block Junction to Central Library",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn right and continue to the Library entrance.",
+          "distanceText": "Approximately 40 m",
+          "direction": "right",
+          "nextCheckpointId": "library"
+        }
+      ]
+    },
+    {
+      "id": "main-gate_to_admin-block",
+      "fromCheckpointId": "main-gate",
+      "toDestinationId": "admin-block",
+      "title": "Main Gate to Administration Block",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Walk straight, the Administration Block entrance is ahead.",
+          "distanceText": "Approximately 60 m",
+          "direction": "forward",
+          "nextCheckpointId": "admin-junction"
+        }
+      ]
+    },
+    {
+      "id": "main-gate_to_auditorium",
+      "fromCheckpointId": "main-gate",
+      "toDestinationId": "auditorium",
+      "title": "Main Gate to Auditorium",
+      "estimatedWalk": "2 minutes",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn left and follow the path to the Auditorium.",
+          "distanceText": "Approximately 100 m",
+          "direction": "left",
+          "nextCheckpointId": "auditorium"
+        }
+      ]
+    },
+    {
+      "id": "main-gate_to_cafeteria",
+      "fromCheckpointId": "main-gate",
+      "toDestinationId": "cafeteria",
+      "title": "Main Gate to Cafeteria",
+      "estimatedWalk": "2 minutes",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn right and continue past the Admin Block to the Cafeteria.",
+          "distanceText": "Approximately 150 m",
+          "direction": "right",
+          "nextCheckpointId": "cafeteria"
+        }
+      ]
+    },
+    {
+      "id": "main-gate_to_computer-lab",
+      "fromCheckpointId": "main-gate",
+      "toDestinationId": "computer-lab",
+      "title": "Main Gate to Computer Lab",
+      "estimatedWalk": "2 minutes",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Walk straight toward the Administration Block.",
+          "distanceText": "Approximately 80 m",
+          "direction": "forward",
+          "nextCheckpointId": "admin-junction"
+        }
+      ]
+    },
+    {
+      "id": "admin-junction_to_computer-lab",
+      "fromCheckpointId": "admin-junction",
+      "toDestinationId": "computer-lab",
+      "title": "Admin Block Junction to Computer Lab",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn left, the Computer Lab is at the end of the path.",
+          "distanceText": "Approximately 60 m",
+          "direction": "left",
+          "nextCheckpointId": "computer-lab"
+        }
+      ]
+    },
+    {
+      "id": "admin-junction_to_cafeteria",
+      "fromCheckpointId": "admin-junction",
+      "toDestinationId": "cafeteria",
+      "title": "Admin Block Junction to Cafeteria",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Walk straight past the Admin Block to reach the Cafeteria.",
+          "distanceText": "Approximately 90 m",
+          "direction": "forward",
+          "nextCheckpointId": "cafeteria"
+        }
+      ]
+    },
+    {
+      "id": "library_to_computer-lab",
+      "fromCheckpointId": "library",
+      "toDestinationId": "computer-lab",
+      "title": "Central Library to Computer Lab",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Walk straight, the Computer Lab is opposite the Library.",
+          "distanceText": "Approximately 70 m",
+          "direction": "forward",
+          "nextCheckpointId": "computer-lab"
+        }
+      ]
+    },
+    {
+      "id": "library_to_cafeteria",
+      "fromCheckpointId": "library",
+      "toDestinationId": "cafeteria",
+      "title": "Central Library to Cafeteria",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn right after exiting the Library to reach the Cafeteria.",
+          "distanceText": "Approximately 50 m",
+          "direction": "right",
+          "nextCheckpointId": "cafeteria"
+        }
+      ]
+    },
+    {
+      "id": "auditorium_to_cafeteria",
+      "fromCheckpointId": "auditorium",
+      "toDestinationId": "cafeteria",
+      "title": "Auditorium to Cafeteria",
+      "estimatedWalk": "1 minute",
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Turn left out of the Auditorium to reach the Cafeteria.",
+          "distanceText": "Approximately 40 m",
+          "direction": "left",
+          "nextCheckpointId": "cafeteria"
+        }
+      ]
+    }
+  ]
+}

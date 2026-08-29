@@ -1,0 +1,296 @@
+/* ---------------------------------------------------------------------------
+   app.css
+
+   Shared, mobile-first styles used by index.html and fallback.html (the two
+   "normal HTML page" screens). ar.html additionally loads ar.css for the
+   camera-overlay-specific styles.
+
+   Written mobile-first (base styles target a phone in portrait mode,
+   per section 17 "Mobile-first layout") since that is how every real user
+   of this app will hold their phone after scanning a QR code.
+--------------------------------------------------------------------------- */
+
+/* CSS custom properties ("variables") centralise the colour palette and
+   spacing scale so every component below stays visually consistent, and so
+   a future theme change only needs edits in ONE place. */
+:root {
+  --color-primary: #0057ff;
+  --color-primary-dark: #0041c4;
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-text: #1a1d29;
+  --color-text-muted: #5a6072;
+  --color-border: #e1e5ee;
+  --color-error-bg: #fdecec;
+  --color-error-text: #b3261e;
+  --radius: 14px;
+  --spacing: 16px;
+  /* Minimum comfortable touch target size (section 17: "at least ~44x44px"). */
+  --touch-target: 44px;
+}
+
+/* A basic reset: browsers apply inconsistent default margins/box-sizing,
+   which causes surprising layout bugs. Resetting box-sizing to
+   border-box means an element's declared width/height already INCLUDES
+   its padding and border, which is far more predictable to work with. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* Prevents horizontal scrollbars on narrow phones if any child is
+     slightly wider than expected. */
+  overflow-x: hidden;
+}
+
+.page {
+  max-width: 480px; /* keeps the layout comfortable even if opened on a tablet/desktop */
+  margin: 0 auto;
+  padding: var(--spacing);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header__logo {
+  font-size: 28px;
+}
+
+.app-header__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.app-header__tagline {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* --- Safety notice (section 19: persistent safety message) --- */
+.safety-banner {
+  background: #fff6db;
+  border: 1px solid #f0dd8a;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #6b5900;
+}
+
+/* --- "You are at ___" card (rendered by ui.js renderCurrentLocation) --- */
+.location-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: var(--spacing);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.location-card__eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.location-card__title {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.location-card__desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.location-card--error {
+  border: 1px solid var(--color-error-text);
+}
+
+/* --- Destination menu (rendered by ui.js renderDestinationMenu) --- */
+.destination-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dest-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 8px;
+  min-height: 88px; /* comfortably above the --touch-target minimum */
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  transition: transform 0.08s ease, border-color 0.08s ease;
+}
+
+.dest-btn:active {
+  transform: scale(0.97);
+  border-color: var(--color-primary);
+}
+
+.dest-btn__icon {
+  font-size: 26px;
+}
+
+/* --- Information card (rendered by ui.js renderInfoCard) --- */
+.info-card,
+.route-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: var(--spacing);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.info-card__title,
+.route-card__title {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.info-card__desc {
+  margin: 0 0 10px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.info-card__row {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.info-card__list {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.info-card__link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* --- Route card on fallback.html --- */
+.route-card__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.route-card__map-placeholder {
+  margin: 12px 0;
+  height: 120px;
+  border-radius: 10px;
+  background: #eef2fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+.route-card__instruction {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.route-card__distance {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* --- Generic status / empty-state text (ui.js renderStatus) --- */
+.status {
+  padding: 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.status--info {
+  background: #eef2fb;
+  color: var(--color-text-muted);
+}
+
+.status--error {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.empty-state {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* --- Buttons / links shared across pages --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn--primary:active {
+  background: var(--color-primary-dark);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.link-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.app-footer {
+  margin-top: auto;
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  padding-top: 8px;
+}

@@ -1,0 +1,73 @@
+{
+  "_comment": "Master list of campus checkpoints. A 'checkpoint' is any physical spot that has a printed QR code. type='junction' means it is only a waypoint (no info card). type='destination' means it is also a place students can navigate TO, so it carries a 'details' block for the information card shown when a user arrives.",
+
+  "campus": {
+    "name": "Example College Campus",
+    "defaultLanguage": "en"
+  },
+
+  "checkpoints": [
+    {
+      "id": "main-gate",
+      "name": "Main Gate",
+      "type": "junction",
+      "description": "Primary campus entrance and the usual starting point for visitors and new students.",
+      "nearbyDestinationIds": ["library", "admin-block", "auditorium", "cafeteria", "computer-lab"]
+    },
+    {
+      "id": "admin-junction",
+      "name": "Admin Block Junction",
+      "type": "junction",
+      "description": "Intersection just outside the Administration Block, one of the busiest crossing points on campus.",
+      "nearbyDestinationIds": ["library", "computer-lab", "admin-block", "cafeteria"]
+    },
+    {
+      "id": "library",
+      "name": "Central Library",
+      "type": "destination",
+      "description": "Library with reading areas, digital resources, and the circulation desk.",
+      "details": {
+        "hours": "09:00 to 18:00",
+        "departments": ["Reading Hall", "Digital Library", "Circulation Desk"],
+        "website": "https://example.edu/library"
+      },
+      "nearbyDestinationIds": ["cafeteria", "computer-lab"]
+    },
+    {
+      "id": "computer-lab",
+      "name": "Computer Lab",
+      "type": "destination",
+      "description": "General-purpose computer lab used for practicals and open lab hours.",
+      "details": {
+        "hours": "09:00 to 17:00",
+        "departments": ["Computer Science Department"],
+        "website": "https://example.edu/computer-lab"
+      },
+      "nearbyDestinationIds": ["library", "cafeteria"]
+    },
+    {
+      "id": "cafeteria",
+      "name": "Cafeteria",
+      "type": "destination",
+      "description": "Main campus cafeteria and seating area.",
+      "details": {
+        "hours": "08:00 to 20:00",
+        "departments": ["Food Court", "Seating Area"],
+        "website": "https://example.edu/cafeteria"
+      },
+      "nearbyDestinationIds": ["library", "auditorium"]
+    },
+    {
+      "id": "auditorium",
+      "name": "Auditorium",
+      "type": "destination",
+      "description": "Main auditorium used for seminars, events, and orientation sessions.",
+      "details": {
+        "hours": "Event hours only",
+        "departments": ["Events Cell"],
+        "website": "https://example.edu/auditorium"
+      },
+      "nearbyDestinationIds": ["cafeteria"]
+    }
+  ]
+}

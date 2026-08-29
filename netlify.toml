@@ -1,0 +1,16 @@
+# netlify.toml
+#
+# This project has no build step (no bundler, no framework compile) -- it is
+# plain static HTML/CSS/JS + JSON, so we simply tell Netlify to publish the
+# repository root as-is. See README.md for manual deploy alternatives.
+
+[build]
+  publish = "."
+  command = ""
+
+# Static JSON/JS files should always be re-fetched when updated (campus data
+# changes over time), so we disable long-lived caching on data files.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "no-cache"

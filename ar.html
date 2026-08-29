@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+  ar.html -- the AR direction screen.
+
+  Opened as: ar.html?checkpoint=main-gate&destination=library
+  (built by route-service.js -> buildArUrl(), and linked to from the
+  destination buttons on index.html).
+
+  How the AR effect works here (spec section 7, "Mode A: QR-triggered AR
+  navigation"):
+    1. A-Frame (https://aframe.io) provides the 3D scene/entity system.
+    2. AR.js, running in its plain "webcam" source mode (no marker/image
+       needed), streams the phone camera as the scene's live background.
+    3. We overlay a 3D arrow entity (rotated to match the route direction)
+       PLUS a normal HTML card with the text instruction on top of that
+       camera feed.
+  This gives a genuine "AR" experience -- 3D content appearing over the
+  real camera view -- without needing marker paper or a trained image
+  target, which keeps the MVP achievable as a static, no-backend project.
+
+  Camera access is only requested once the user taps "Start AR" on the
+  permission gate below (see js/ar-app.js), per the UX flow required in
+  spec section 17.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AR Directions - Campus WebAR Navigator</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/ar.css" />
+
+  <!-- A-Frame: declarative WebGL/3D framework (entities like <a-entity>,
+       <a-cone>, <a-scene> below are its custom HTML tags). -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <!-- AR.js's A-Frame build: adds the `arjs` component used on <a-scene>
+       in js/ar-scene.js, which turns the device camera into the scene's
+       live background. Pinned to a specific version, as recommended in
+       spec section 25, so the project keeps working even if a newer AR.js
+       release changes behaviour. -->
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+  <div class="ar-page">
+
+    <!-- Shown only for hard failures (bad/missing link, unknown checkpoint,
+         no route configured) -- see js/ar-app.js renderStatus() calls. -->
+    <div id="ar-status" class="ar-status-slot"></div>
+
+    <!-- Explains WHY the camera is needed before ever requesting it, and
+         gives an explicit way to skip AR entirely (spec section 17). -->
+    <div id="permission-gate" class="permission-gate" hidden>
+      <span class="permission-gate__icon" aria-hidden="true">📷</span>
+      <h1 class="permission-gate__title">Camera access needed for AR</h1>
+      <p class="permission-gate__desc">
+        Camera access is used only to show AR directions on your screen.
+        No video is uploaded or stored by this project.
+      </p>
+      <div class="permission-gate__actions">
+        <button id="start-ar-btn" class="btn btn--primary" type="button">Start AR</button>
+        <button id="view-without-camera-btn" class="btn btn--ghost" type="button">View without camera</button>
+      </div>
+    </div>
+
+    <!-- js/ar-scene.js injects the <a-scene> markup here, only after the
+         user taps "Start AR" above. -->
+    <div id="ar-scene-mount"></div>
+
+    <!-- Flat HTML overlay: instruction text, distance, and controls. Kept
+         as normal DOM elements (not 3D text) so they stay sharp and
+         readable while the camera feed behind them moves -- see the note
+         at the top of css/ar.css. -->
+    <div id="ar-overlay" class="ar-overlay" hidden>
+      <div class="ar-overlay__top">
+        <span id="ar-progress-label" class="ar-progress">Route</span>
+        <span class="ar-safety">Stay aware of your surroundings while walking.</span>
+      </div>
+
+      <div class="ar-instruction-card">
+        <p class="ar-instruction-card__destination">Heading to <span id="ar-destination-label">…</span></p>
+        <p id="ar-instruction-label" class="ar-instruction-card__instruction">Loading instruction…</p>
+        <p id="ar-distance-label" class="ar-instruction-card__distance"></p>
+        <div class="ar-instruction-card__actions">
+          <a id="ar-map-btn" class="btn btn--ghost" href="fallback.html">Map / Text</a>
+          <a id="ar-restart-btn" class="btn btn--primary" href="index.html">Restart</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/ar-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "_comment": "Master list of places students can choose FROM the destination menu. This is separate from campus.json's checkpoint list because some destinations (like 'admin-block') do not have their own QR checkpoint yet -- they are simply a walking target reached from a nearby checkpoint. 'icon' is a plain text/emoji glyph, used instead of a real photo since this project ships with no image assets.",
+
+  "destinations": [
+    { "id": "library", "name": "Central Library", "icon": "📚" },
+    { "id": "admin-block", "name": "Administration Block", "icon": "🏛" },
+    { "id": "computer-lab", "name": "Computer Lab", "icon": "💻" },
+    { "id": "cafeteria", "name": "Cafeteria", "icon": "🍽" },
+    { "id": "auditorium", "name": "Auditorium", "icon": "🎭" }
+  ]
+}
