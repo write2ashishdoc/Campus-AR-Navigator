@@ -12,8 +12,9 @@ implementation follows.
 - The URL query string (`?checkpoint=...&destination=...`) is the entire
   "state" of the app — this is what a printed QR code encodes.
 - `index.html` → checkpoint landing page + destination menu.
-- `ar.html` → AR camera view (A-Frame + AR.js) showing a 3D directional
-  arrow and an HTML instruction overlay.
+- `ar.html` → AR camera view: a plain `getUserMedia()` video feed with a
+  transparent A-Frame scene (3D directional arrow) layered on top, plus an
+  HTML instruction overlay.
 - `fallback.html` → the same route info as plain text, no camera used.
 - Every JS file under `js/` is commented to explain what it does and why —
   start with `js/app.js` (index.html's controller) if you're new to the code.

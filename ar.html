@@ -8,15 +8,17 @@
 
   How the AR effect works here (spec section 7, "Mode A: QR-triggered AR
   navigation"):
-    1. A-Frame (https://aframe.io) provides the 3D scene/entity system.
-    2. AR.js, running in its plain "webcam" source mode (no marker/image
-       needed), streams the phone camera as the scene's live background.
-    3. We overlay a 3D arrow entity (rotated to match the route direction)
-       PLUS a normal HTML card with the text instruction on top of that
-       camera feed.
+    1. Plain `getUserMedia()` streams the phone's rear camera into a
+       full-screen <video> element (js/ar-scene.js -> startCamera()).
+    2. A-Frame (https://aframe.io) renders a transparent 3D scene in a
+       <canvas> stacked directly on top of that video (see css/ar.css).
+    3. A 3D arrow entity (rotated to match the route direction) plus a
+       normal HTML instruction card sit on top of both.
   This gives a genuine "AR" experience -- 3D content appearing over the
-  real camera view -- without needing marker paper or a trained image
-  target, which keeps the MVP achievable as a static, no-backend project.
+  real camera view -- without a marker-tracking library, which keeps the
+  MVP achievable as a static, no-backend project and avoids the reliability
+  problems of running a full marker-detection pipeline we never use (see
+  the note at the top of js/ar-scene.js for why AR.js was dropped).
 
   Camera access is only requested once the user taps "Start AR" on the
   permission gate below (see js/ar-app.js), per the UX flow required in
@@ -31,14 +33,10 @@
   <link rel="stylesheet" href="css/ar.css" />
 
   <!-- A-Frame: declarative WebGL/3D framework (entities like <a-entity>,
-       <a-cone>, <a-scene> below are its custom HTML tags). -->
+       <a-cone>, <a-scene> below are its custom HTML tags). Pinned to a
+       specific version, as recommended in spec section 25, so the project
+       keeps working even if a newer A-Frame release changes behaviour. -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <!-- AR.js's A-Frame build: adds the `arjs` component used on <a-scene>
-       in js/ar-scene.js, which turns the device camera into the scene's
-       live background. Pinned to a specific version, as recommended in
-       spec section 25, so the project keeps working even if a newer AR.js
-       release changes behaviour. -->
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
 </head>
 <body>
   <div class="ar-page">
@@ -60,10 +58,21 @@
         <button id="start-ar-btn" class="btn btn--primary" type="button">Start AR</button>
         <button id="view-without-camera-btn" class="btn btn--ghost" type="button">View without camera</button>
       </div>
+      <!-- Shown only if the browser's camera prompt is denied, or no camera
+           is available -- see js/ar-app.js's startCamera() catch block.
+           Without this, a denied/failed camera request used to leave the
+           user stuck on a gate whose only button had already been used. -->
+      <p id="permission-gate__error" class="permission-gate__error" hidden></p>
     </div>
 
+    <!-- Live camera feed, filled in by js/ar-scene.js -> startCamera() only
+         after the user taps "Start AR" above. Sits BEHIND the transparent
+         A-Frame canvas (see css/ar.css z-index/layering) so the 3D arrow
+         appears to float over it. -->
+    <video id="camera-feed" class="camera-feed" playsinline muted></video>
+
     <!-- js/ar-scene.js injects the <a-scene> markup here, only after the
-         user taps "Start AR" above. -->
+         camera feed above is confirmed live. -->
     <div id="ar-scene-mount"></div>
 
     <!-- Flat HTML overlay: instruction text, distance, and controls. Kept

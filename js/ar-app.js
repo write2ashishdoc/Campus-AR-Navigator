@@ -5,9 +5,15 @@
 //   1. Read `?checkpoint=` and `?destination=` from the URL.
 //   2. Look up the route step between them (route-service.js).
 //   3. Show a "why we need the camera" permission gate FIRST, and only
-//      mount the A-Frame/AR.js scene after the user taps "Start AR"
-//      (section 17, "Camera permission experience").
-//   4. Keep an HTML overlay (not 3D text) for the instruction, distance,
+//      request the camera after the user taps "Start AR" (section 17,
+//      "Camera permission experience").
+//   4. If the camera request fails (denied, no camera, blocked), show a
+//      clear reason on the SAME screen with a working retry -- not a dead
+//      end. This is the fix for the "asking for camera, then nothing
+//      happens" bug: the previous version disabled the only button the
+//      instant it was clicked and never re-enabled it or explained a
+//      failure, so a denied/failed permission left the user stuck.
+//   5. Keep an HTML overlay (not 3D text) for the instruction, distance,
 //      and controls, since flat HTML is far more readable on a phone than
 //      3D-rendered text (section 15, "Instruction card").
 // ---------------------------------------------------------------------------
@@ -15,11 +21,13 @@
 import { getQueryValue, isArCapable } from "./utils.js";
 import { getCheckpointById, getDestinationById } from "./data-service.js";
 import { findRoute, getCurrentRouteStep, buildFallbackUrl, buildHomeUrl } from "./route-service.js";
-import { mountArScene, applyDirection } from "./ar-scene.js";
+import { startCamera, stopCamera, mountArScene, applyDirection } from "./ar-scene.js";
 import { renderStatus } from "./ui.js";
 
 // DOM references, grabbed once.
 const permissionGate = document.getElementById("permission-gate");
+const permissionGateError = document.getElementById("permission-gate__error");
+const cameraFeed = document.getElementById("camera-feed");
 const sceneMount = document.getElementById("ar-scene-mount");
 const overlay = document.getElementById("ar-overlay");
 const startArBtn = document.getElementById("start-ar-btn");
@@ -31,6 +39,10 @@ const progressLabel = document.getElementById("ar-progress-label");
 const mapBtn = document.getElementById("ar-map-btn");
 const restartBtn = document.getElementById("ar-restart-btn");
 const statusContainer = document.getElementById("ar-status");
+
+// Holds the live MediaStream once the camera is running, so it can be
+// stopped (releasing the camera indicator) when the user leaves this page.
+let activeStream = null;
 
 async function init() {
   const checkpointId = getQueryValue("checkpoint");
@@ -92,13 +104,15 @@ async function init() {
 }
 
 /**
- * Wires the two permission-gate buttons and reveals the gate. Both AR and
- * non-AR entry points share this so the user always has a documented way
- * to bypass the camera (section 17 + accessibility requirement in section 17).
+ * Wires the permission-gate buttons and reveals the gate. Both AR entry
+ * points (a normal route step, and "already arrived") share this so the
+ * user always has a documented way to bypass the camera (section 17 +
+ * accessibility requirement in section 17).
  *
- * @param {() => void} onStartAr - called after the user opts into the camera view.
+ * @param {() => void} onCameraReady - called once the camera stream is
+ *   confirmed live; builds the scene/overlay for this specific screen.
  */
-function setupPermissionGate(onStartAr) {
+function setupPermissionGate(onCameraReady) {
   show(permissionGate);
 
   if (!isArCapable()) {
@@ -107,15 +121,70 @@ function setupPermissionGate(onStartAr) {
     startArBtn.disabled = true;
     startArBtn.textContent = "AR not supported on this device";
   } else {
-    startArBtn.addEventListener("click", () => {
-      hide(permissionGate);
-      onStartAr();
-    }, { once: true });
+    startArBtn.addEventListener("click", () => handleStartAr(onCameraReady));
   }
 
   viewWithoutCameraBtn.addEventListener("click", () => {
     window.location.href = mapBtn.href;
   }, { once: true });
+}
+
+/**
+ * Handles a "Start AR" tap: requests the camera, and on success hides the
+ * gate and hands off to the caller's scene-building callback. On failure,
+ * shows WHY it failed and re-enables the button so the user can try again
+ * (e.g. after fixing a browser-level permission block) instead of being
+ * stuck on a dead screen.
+ *
+ * @param {() => void} onCameraReady
+ */
+async function handleStartAr(onCameraReady) {
+  startArBtn.disabled = true;
+  startArBtn.textContent = "Requesting camera...";
+  hideError();
+
+  try {
+    activeStream = await startCamera(cameraFeed);
+    hide(permissionGate);
+    onCameraReady();
+  } catch (error) {
+    // Section 18 "Camera denied" -> explain, then let the user retry or
+    // fall back, rather than leaving the button disabled forever.
+    showError(describeCameraError(error));
+    startArBtn.disabled = false;
+    startArBtn.textContent = "Start AR";
+  }
+}
+
+/**
+ * Turns a getUserMedia() DOMException into a short, actionable message.
+ * Browsers use standard error `name` values for this, so we can give
+ * specific guidance instead of a generic "something went wrong".
+ *
+ * @param {DOMException|Error} error
+ * @returns {string}
+ */
+function describeCameraError(error) {
+  switch (error.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Camera permission was denied. Allow camera access for this site in your browser settings, then try again -- or use the map/text view instead.";
+    case "NotFoundError":
+      return "No camera was found on this device. Please use the map/text view instead.";
+    case "NotReadableError":
+      return "The camera is already in use by another app. Close it and try again.";
+    default:
+      return "Could not start the camera. Please try again, or use the map/text view instead.";
+  }
+}
+
+function showError(message) {
+  permissionGateError.textContent = message;
+  permissionGateError.hidden = false;
+}
+
+function hideError() {
+  permissionGateError.hidden = true;
 }
 
 /**
@@ -150,5 +219,10 @@ function show(el) {
 function hide(el) {
   el.hidden = true;
 }
+
+// Release the camera the moment the user navigates away from this page
+// (Restart, Map/Text, back button, closing the tab) so the device's camera
+// indicator doesn't stay on in the background -- see spec section 19.
+window.addEventListener("pagehide", () => stopCamera(activeStream));
 
 init();

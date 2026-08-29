@@ -66,17 +66,54 @@ html, body {
   max-width: 280px;
 }
 
-/* --- The mount point AR.js/A-Frame injects <a-scene> into. The scene
-       itself renders the camera feed as its background, full-screen. --- */
-#ar-scene-mount {
+.permission-gate__actions .btn[disabled] {
+  opacity: 0.6;
+}
+
+.permission-gate__error {
+  max-width: 300px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(211, 47, 47, 0.16);
+  border: 1px solid rgba(255, 138, 128, 0.4);
+  color: #ffcdd2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* --- Live camera feed: a plain <video> element, full-screen, sitting
+       BELOW the transparent A-Frame canvas in the stacking order below.
+       object-fit: cover crops (rather than distorts) the stream to fill
+       the screen regardless of the phone's camera aspect ratio. --- */
+.camera-feed {
   position: absolute;
   inset: 0;
   z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* --- The mount point A-Frame's <a-scene> is injected into. Its canvas is
+       rendered with a transparent background (see js/ar-scene.js), so
+       stacking it ABOVE .camera-feed here is what makes the 3D arrow
+       appear to float over the live video. --- */
+#ar-scene-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
 #ar-scene-mount a-scene {
   width: 100%;
   height: 100%;
+  background: transparent;
+}
+
+#ar-scene-mount canvas {
+  background: transparent !important;
 }
 
 /* --- HTML overlay: instruction card + controls, always on top (z-index)
