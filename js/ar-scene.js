@@ -67,9 +67,16 @@ const DIRECTION_TEXT = {
  * getUserMedia, which keeps the "what does this app actually access on my
  * device" question answerable by reading one function.
  *
- * `facingMode: "environment"` asks for the rear/outward-facing camera when
- * one exists (phones), since that is the camera that should see the path
- * ahead of the user -- the front camera would just show their own face.
+ * `facingMode: { ideal: "environment" }` asks for the rear/outward-facing
+ * camera when one exists (phones), since that is the camera that should
+ * see the path ahead of the user -- the front camera would just show their
+ * own face. `ideal` (rather than an exact match) matters here: some
+ * devices/browsers do not report a "rear" camera at all -- desktops,
+ * some tablets, external webcams -- and a hard requirement for
+ * `environment` throws OverconstrainedError on those, which would block
+ * AR entirely even though a perfectly usable camera exists. `ideal` asks
+ * the browser to prefer a rear camera but still succeed with whatever
+ * camera it has otherwise.
  *
  * @param {HTMLVideoElement} videoEl
  * @returns {Promise<MediaStream>} the active camera stream, so the caller
@@ -80,7 +87,7 @@ const DIRECTION_TEXT = {
  */
 export async function startCamera(videoEl) {
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "environment" },
+    video: { facingMode: { ideal: "environment" } },
     audio: false,
   });
 

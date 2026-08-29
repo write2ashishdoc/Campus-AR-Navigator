@@ -37,6 +37,22 @@
   box-sizing: border-box;
 }
 
+/* The browser's default stylesheet hides any element with the `hidden`
+   attribute -- which is how every show/hide toggle in this app's JS works
+   (e.g. `el.hidden = true` in js/ar-app.js). BUT that default rule is only
+   a low-priority "user agent" rule: as soon as ANY of our own CSS below
+   sets `display` on the same element (e.g. `.btn { display: inline-flex }`,
+   `.permission-gate { display: flex }`), our rule wins even while the
+   element is `hidden` -- author styles always beat the browser's built-in
+   ones. Without this override, elements that are supposed to start/stay
+   hidden (the AR permission gate after "Start AR", the AR overlay before
+   it's ready, the "Try AR" button before a destination is picked) would
+   render anyway. `!important` here is intentional: this rule's entire job
+   is to always win, for every element, no matter what other CSS targets it. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
