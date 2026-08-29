@@ -1,0 +1,95 @@
+this a purely static WebAR campus navigator using A-Frame + AR.js (+ optional MindAR), with all configuration in simple JSON/JS files.
+
+Below is a focused concept and implementation plan.
+
+Project: Campus AR Navigator (Static, No Admin)
+Goal:
+Students and visitors scan QR codes around campus and instantly get AR navigation and location info — no login, no backend, no admin panel.
+
+Core Idea
+Place QR codes at key campus spots (gates, buildings, intersections).
+
+Each QR code points to a static WebAR page with pre-configured location data.
+
+The page uses A-Frame + AR.js to show:
+
+3D arrows / path indicators
+
+Building labels
+
+Distance and direction info
+
+Tap-to-reveal details (name, description, link)
+
+All content is managed by editing JSON/JS config files and redeploying.
+
+Features
+For Users
+Scan QR → Open AR
+
+No app install, no login.
+
+Works on any modern mobile browser.
+
+AR Navigation
+
+See 3D arrows on the ground pointing to destinations.
+
+Floating labels for nearby buildings.
+
+Distance indicators (“Library – 50m”).
+
+Tap for Info
+
+Tap AR markers to see:
+
+Building name
+
+Description
+
+Link to website or map
+
+Simple Destination Selection
+
+On-screen menu: “Where do you want to go?”
+
+Select destination → AR arrows update.
+
+For Maintainers (You / Campus Team)
+Edit JSON config to:
+
+Add/remove locations
+
+Update routes
+
+Change labels, descriptions, links
+
+Regenerate QR codes (using any free QR generator).
+
+Redeploy (e.g., push to GitHub Pages / Netlify).
+
+No admin UI, no database — just version-controlled config files.
+
+Technical Architecture
+text
+[User Mobile Browser]
+        |
+        | (scan QR → load URL)
+        v
+[Static WebAR Page (A-Frame + AR.js)]
+        |
+        | (load config JSON)
+        v
+[config.json]  # All locations, routes, labels, AR content
+Stack:
+
+A-Frame – 3D/AR rendering
+
+AR.js – marker or location-based AR
+
+MindAR – optional, for better image tracking (if you want to track posters instead of QR-only)
+
+Plain HTML/JS/CSS – no framework needed
+
+GitHub Pages / Netlify / Azure Static Web Apps – hosting
+
