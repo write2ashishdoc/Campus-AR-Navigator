@@ -1,5 +1,5 @@
 {
-  "_comment": "Master list of campus checkpoints. A 'checkpoint' is any physical spot that has a printed QR code. type='junction' means it is only a waypoint (no info card). type='destination' means it is also a place students can navigate TO, so it carries a 'details' block for the information card shown when a user arrives.",
+  "_comment": "Master list of campus checkpoints. A 'checkpoint' is any physical spot that has a printed QR code. type='junction' means it is only a waypoint (no info card). type='destination' means it is also a place students can navigate TO, so it carries a 'details' block for the information card shown when a user arrives. 'guideNote' (junctions only) is a short line Compy, the guide character (see js/guide.js), says while you're standing at that waypoint -- destination checkpoints don't need one, since Compy reads their 'description' on arrival instead.",
 
   "campus": {
     "name": "Example College Campus",
@@ -12,6 +12,7 @@
       "name": "Main Gate",
       "type": "junction",
       "description": "Primary campus entrance and the usual starting point for visitors and new students.",
+      "guideNote": "Welcome to campus! I'm Compy -- pick a destination below and I'll walk you there.",
       "nearbyDestinationIds": ["library", "admin-block", "auditorium", "cafeteria", "computer-lab"]
     },
     {
@@ -19,6 +20,7 @@
       "name": "Admin Block Junction",
       "type": "junction",
       "description": "Intersection just outside the Administration Block, one of the busiest crossing points on campus.",
+      "guideNote": "Busy crossroads here -- stay alert, and let's keep moving!",
       "nearbyDestinationIds": ["library", "computer-lab", "admin-block", "cafeteria"]
     },
     {

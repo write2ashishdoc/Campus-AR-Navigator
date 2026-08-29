@@ -82,6 +82,42 @@ html, body {
   line-height: 1.5;
 }
 
+/* Compy on the permission gate: a compact version of the normal
+   .guide-card layout (see css/guide.css), centred under the buttons. */
+.permission-gate__guide {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 4px;
+}
+.permission-gate__guide .guide__bubble-text {
+  font-size: 12.5px;
+  min-height: 0;
+}
+
+/* Compy inside the live AR overlay: pinned to the left side, in the
+   vertical gap between the top bar and the instruction card -- roughly
+   where the floating 3D arrow appears -- so the character visually reads
+   as "standing next to" the direction it's giving. */
+.ar-overlay__guide {
+  align-self: flex-start;
+  width: min(78vw, 300px);
+}
+.ar-overlay__guide .guide__bubble {
+  background: rgba(10, 14, 30, 0.82);
+  backdrop-filter: blur(4px);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.ar-overlay__guide .guide__bubble::after {
+  border-top-color: rgba(10, 14, 30, 0.82);
+  filter: none;
+}
+.ar-overlay__guide .guide__bubble-text {
+  color: #ffffff;
+}
+.ar-overlay__guide .guide__bubble-hint {
+  color: #9aa3c7;
+}
+
 /* --- Live camera feed: a plain <video> element, full-screen, sitting
        BELOW the transparent A-Frame canvas in the stacking order below.
        object-fit: cover crops (rather than distorts) the stream to fill

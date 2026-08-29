@@ -1,11 +1,11 @@
 {
-  "_comment": "Master list of places students can choose FROM the destination menu. This is separate from campus.json's checkpoint list because some destinations (like 'admin-block') do not have their own QR checkpoint yet -- they are simply a walking target reached from a nearby checkpoint. 'icon' is a plain text/emoji glyph, used instead of a real photo since this project ships with no image assets.",
+  "_comment": "Master list of places students can choose FROM the destination menu. This is separate from campus.json's checkpoint list because some destinations (like 'admin-block') do not have their own QR checkpoint yet -- they are simply a walking target reached from a nearby checkpoint. 'icon' is a plain text/emoji glyph, used instead of a real photo since this project ships with no image assets. 'intro' is the short, personable line Compy (the guide character, see js/guide.js) says about this place when introducing it on the landing page -- kept distinct from campus.json's more factual checkpoint 'description', which Compy instead reads out when you actually ARRIVE somewhere.",
 
   "destinations": [
-    { "id": "library", "name": "Central Library", "icon": "📚" },
-    { "id": "admin-block", "name": "Administration Block", "icon": "🏛" },
-    { "id": "computer-lab", "name": "Computer Lab", "icon": "💻" },
-    { "id": "cafeteria", "name": "Cafeteria", "icon": "🍽" },
-    { "id": "auditorium", "name": "Auditorium", "icon": "🎭" }
+    { "id": "library", "name": "Central Library", "icon": "📚", "intro": "Quiet reading halls and a digital library -- my favourite spot for focused study time." },
+    { "id": "admin-block", "name": "Administration Block", "icon": "🏛", "intro": "Head here for admissions, records, and anything official." },
+    { "id": "computer-lab", "name": "Computer Lab", "icon": "💻", "intro": "Practicals, open lab hours, and a lifesaver for last-minute printing." },
+    { "id": "cafeteria", "name": "Cafeteria", "icon": "🍽", "intro": "Campus's favourite pit stop -- great food, and a well-earned break." },
+    { "id": "auditorium", "name": "Auditorium", "icon": "🎭", "intro": "Where seminars, fests, and orientation day come alive." }
   ]
 }

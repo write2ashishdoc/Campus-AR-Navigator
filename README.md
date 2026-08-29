@@ -16,6 +16,12 @@ implementation follows.
   transparent A-Frame scene (3D directional arrow) layered on top, plus an
   HTML instruction overlay.
 - `fallback.html` → the same route info as plain text, no camera used.
+- **Compy**, the compass-character guide (`js/guide.js` + `css/guide.css`),
+  appears on all three pages: introducing nearby destinations with a
+  tap-to-advance dialogue on the landing page, walking beside the arrow and
+  narrating each step in the AR view, and celebrating on arrival. It's
+  built entirely from CSS (no image/sprite files) — see "Compy, the guide
+  character" below.
 - Every JS file under `js/` is commented to explain what it does and why —
   start with `js/app.js` (index.html's controller) if you're new to the code.
 
@@ -61,6 +67,31 @@ All content lives in `data/`:
   instruction text, distance, and direction (`forward`/`left`/`right`/`back`).
 
 Edit these files, commit, and redeploy — there's no database to migrate.
+
+## Compy, the guide character
+
+Compy lives in two files:
+
+- `js/guide.js` exports `mountGuide(container, { state })`, which builds
+  the character's DOM and returns a small controller: `say(text)` for one
+  line, `sayQueue(lines)` for a tap-to-advance sequence (used on the
+  landing page's destination tour), and `setState("idle"|"walk"|"celebrate")`
+  to switch its animation.
+- `css/guide.css` draws the character (a compass motif: circular body,
+  N/E/S/W ticks, a wobbling needle, animated legs/arms) purely in CSS, and
+  defines the walk-cycle/idle-bob/celebrate-jump keyframe animations.
+
+Compy's dialogue content comes straight from the JSON data — no separate
+script to maintain:
+
+- `data/destinations.json`'s `intro` field is what Compy says about each
+  place during the landing-page tour.
+- `data/campus.json`'s `guideNote` field (junction checkpoints only) is
+  Compy's greeting while standing at that waypoint.
+- Arrival lines reuse each destination checkpoint's existing `description`
+  field from `campus.json`.
+
+To change what Compy says, edit those JSON fields — no JS changes needed.
 
 ## Deploying to Netlify
 
@@ -111,3 +142,8 @@ icons) instead of real photos/3D models — swap in real assets and campus
 data in `data/*.json` and the CSS as needed. MindAR image tracking, AR.js
 marker mode, language toggle, accessibility modes, GPS, and audio are
 documented in the spec as later enhancements and are not included here.
+
+Beyond the spec's MVP list, this build also adds **Compy**, an animated
+guide character present across all three pages (see "Compy, the guide
+character" above) — a later addition to make the experience more
+interactive, not part of the original spec document.

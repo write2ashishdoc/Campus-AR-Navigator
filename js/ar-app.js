@@ -16,6 +16,9 @@
 //   5. Keep an HTML overlay (not 3D text) for the instruction, distance,
 //      and controls, since flat HTML is far more readable on a phone than
 //      3D-rendered text (section 15, "Instruction card").
+//   6. Drive Compy, the guide character (js/guide.js): idle + waiting on
+//      the permission gate, walking and narrating each step once AR
+//      starts, and celebrating on arrival.
 // ---------------------------------------------------------------------------
 
 import { getQueryValue, isArCapable } from "./utils.js";
@@ -23,6 +26,7 @@ import { getCheckpointById, getDestinationById } from "./data-service.js";
 import { findRoute, getCurrentRouteStep, buildFallbackUrl, buildHomeUrl } from "./route-service.js";
 import { startCamera, stopCamera, mountArScene, applyDirection } from "./ar-scene.js";
 import { renderStatus } from "./ui.js";
+import { mountGuide } from "./guide.js";
 
 // DOM references, grabbed once.
 const permissionGate = document.getElementById("permission-gate");
@@ -39,10 +43,20 @@ const progressLabel = document.getElementById("ar-progress-label");
 const mapBtn = document.getElementById("ar-map-btn");
 const restartBtn = document.getElementById("ar-restart-btn");
 const statusContainer = document.getElementById("ar-status");
+const guideGateContainer = document.getElementById("guide-slot-gate");
+const guideOverlayContainer = document.getElementById("guide-slot-overlay");
 
 // Holds the live MediaStream once the camera is running, so it can be
 // stopped (releasing the camera indicator) when the user leaves this page.
 let activeStream = null;
+
+// Compy on the permission gate (mounted immediately, idle) and Compy inside
+// the live AR overlay (mounted once camera access succeeds). Kept separate
+// rather than moved between containers because the gate and the overlay are
+// two different absolutely-positioned layers (see css/ar.css) -- two small
+// controller instances are simpler than relocating DOM nodes between them.
+let gateGuide = null;
+let overlayGuide = null;
 
 async function init() {
   const checkpointId = getQueryValue("checkpoint");
@@ -70,12 +84,16 @@ async function init() {
   mapBtn.href = buildFallbackUrl(checkpointId, destinationId);
   restartBtn.href = buildHomeUrl(checkpointId);
 
+  const destinationName = destination ? destination.name : destinationId;
+  destinationLabel.textContent = destinationName;
+
   // Case 1: the user scanned the destination's own QR code -- they have
   // already arrived, so skip route-finding entirely and show the
   // "arrived" state (section 15 direction table: `arrived`).
   if (checkpointId === destinationId) {
-    destinationLabel.textContent = destination ? destination.name : destinationId;
-    setupPermissionGate(() => showArrivedScene());
+    setupPermissionGate(`You're already at ${destinationName}! Tap Start AR and I'll show you around.`, () =>
+      showArrivedScene(checkpoint)
+    );
     return;
   }
 
@@ -96,24 +114,28 @@ async function init() {
     return;
   }
 
-  destinationLabel.textContent = destination ? destination.name : destinationId;
   distanceLabel.textContent = step.distanceText;
   progressLabel.textContent = route.title;
 
-  setupPermissionGate(() => showRouteScene(step));
+  setupPermissionGate(`Ready when you are! I'll walk you toward ${destinationName}.`, () => showRouteScene(step));
 }
 
 /**
- * Wires the permission-gate buttons and reveals the gate. Both AR entry
- * points (a normal route step, and "already arrived") share this so the
- * user always has a documented way to bypass the camera (section 17 +
- * accessibility requirement in section 17).
+ * Wires the permission-gate buttons, mounts Compy there with a short
+ * waiting line, and reveals the gate. Both AR entry points (a normal route
+ * step, and "already arrived") share this so the user always has a
+ * documented way to bypass the camera (section 17 + accessibility
+ * requirement in section 17).
  *
+ * @param {string} gateLine - what Compy says while waiting on this screen.
  * @param {() => void} onCameraReady - called once the camera stream is
  *   confirmed live; builds the scene/overlay for this specific screen.
  */
-function setupPermissionGate(onCameraReady) {
+function setupPermissionGate(gateLine, onCameraReady) {
   show(permissionGate);
+
+  gateGuide = mountGuide(guideGateContainer, { state: "idle" });
+  gateGuide.say(gateLine);
 
   if (!isArCapable()) {
     // Device/browser cannot plausibly run WebGL + camera -- don't even
@@ -151,6 +173,7 @@ async function handleStartAr(onCameraReady) {
     // Section 18 "Camera denied" -> explain, then let the user retry or
     // fall back, rather than leaving the button disabled forever.
     showError(describeCameraError(error));
+    gateGuide.say("No worries -- you can also use the map/text view below.");
     startArBtn.disabled = false;
     startArBtn.textContent = "Start AR";
   }
@@ -188,8 +211,9 @@ function hideError() {
 }
 
 /**
- * Mounts the AR scene for a normal route step and populates the HTML
- * overlay with the matching instruction text.
+ * Mounts the AR scene for a normal route step, populates the HTML overlay
+ * with the matching instruction text, and has Compy walk in place while
+ * narrating the same step in a more personable voice.
  * @param {object} step - the current route step from routes.json.
  */
 function showRouteScene(step) {
@@ -197,20 +221,31 @@ function showRouteScene(step) {
   const instructionText = applyDirection(step.direction);
   instructionLabel.textContent = step.instruction || instructionText;
   show(overlay);
+
+  overlayGuide = mountGuide(guideOverlayContainer, { state: "walk" });
+  overlayGuide.say(`Follow me! ${step.instruction} (${step.distanceText})`);
 }
 
 /**
  * Mounts the AR scene in the "you have arrived" state (no directional
- * arrow, just a confirmation message) for when the scanned checkpoint IS
- * the chosen destination.
+ * arrow, just a confirmation message), and has Compy celebrate and
+ * introduce the destination using its campus.json description.
+ * @param {object} checkpoint - the destination checkpoint record, used for
+ *   Compy's arrival line (its `description` field).
  */
-function showArrivedScene() {
+function showArrivedScene(checkpoint) {
   mountArScene(sceneMount);
   applyDirection("arrived");
   distanceLabel.textContent = "0 m";
   instructionLabel.textContent = "You have arrived.";
   progressLabel.textContent = "Destination reached";
   show(overlay);
+
+  overlayGuide = mountGuide(guideOverlayContainer, { state: "celebrate" });
+  overlayGuide.say(`We made it to ${checkpoint.name}! ${checkpoint.description}`);
+  // Settle into an idle pose after the celebration plays for a bit, so
+  // Compy isn't jumping indefinitely while the user reads the info card.
+  setTimeout(() => overlayGuide.setState("idle"), 1800);
 }
 
 function show(el) {

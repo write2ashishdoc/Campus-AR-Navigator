@@ -16,6 +16,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Route (No Camera) - Campus WebAR Navigator</title>
   <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/guide.css" />
 </head>
 <body>
   <main class="page">
@@ -35,6 +36,11 @@
     <!-- Filled in by js/fallback-app.js with either a route-card (in
          progress toward a destination) or an info-card (already arrived). -->
     <section id="route-details"></section>
+
+    <!-- Compy (js/guide.js) stays idle here (no camera/AR to "walk" in),
+         but reads out the exact same instruction/arrival line as ar.html
+         so the guide's voice is consistent no matter which view you use. -->
+    <section class="guide-card" id="guide-slot" hidden></section>
 
     <section>
       <!-- Only used when no destination is selected yet, mirroring

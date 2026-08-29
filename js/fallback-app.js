@@ -19,12 +19,14 @@ import { getQueryValue } from "./utils.js";
 import { getCheckpointById, getDestinationById, getDestinationOptions } from "./data-service.js";
 import { findRoute, getCurrentRouteStep, buildArUrl, buildHomeUrl } from "./route-service.js";
 import { renderCurrentLocation, renderInfoCard, renderDestinationMenu, renderStatus } from "./ui.js";
+import { mountGuide } from "./guide.js";
 
 const locationContainer = document.getElementById("current-location");
 const routeContainer = document.getElementById("route-details");
 const menuContainer = document.getElementById("destination-menu");
 const restartLink = document.getElementById("restart-link");
 const tryArLink = document.getElementById("try-ar-link");
+const guideContainer = document.getElementById("guide-slot");
 
 async function init() {
   const checkpointId = getQueryValue("checkpoint");
@@ -57,10 +59,15 @@ async function init() {
   tryArLink.hidden = false;
 
   const destination = await getDestinationById(destinationId);
+  guideContainer.hidden = false;
+  const guide = mountGuide(guideContainer, { state: "idle" });
 
-  // Already at the destination: show the info card instead of a route step.
+  // Already at the destination: show the info card instead of a route step,
+  // and have Compy read the same arrival line ar.html's "arrived" state
+  // would use, so the two views feel like the same guide talking.
   if (checkpointId === destinationId) {
     renderInfoCard(routeContainer, checkpoint);
+    guide.say(`We made it to ${checkpoint.name}! ${checkpoint.description}`);
     return;
   }
 
@@ -69,6 +76,7 @@ async function init() {
 
   if (!step) {
     renderStatus(routeContainer, "A route from here to this destination is being added. Please ask a volunteer or check the campus map board.", "error");
+    guideContainer.hidden = true;
     return;
   }
 
@@ -83,6 +91,8 @@ async function init() {
       <p class="route-card__instruction">${step.instruction}</p>
       <p class="route-card__distance">${step.distanceText}</p>
     </div>`;
+
+  guide.say(step.instruction);
 }
 
 init();

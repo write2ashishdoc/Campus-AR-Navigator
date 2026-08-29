@@ -31,6 +31,7 @@
   <title>AR Directions - Campus WebAR Navigator</title>
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/ar.css" />
+  <link rel="stylesheet" href="css/guide.css" />
 
   <!-- A-Frame: declarative WebGL/3D framework (entities like <a-entity>,
        <a-cone>, <a-scene> below are its custom HTML tags). Pinned to a
@@ -63,6 +64,13 @@
            Without this, a denied/failed camera request used to leave the
            user stuck on a gate whose only button had already been used. -->
       <p id="permission-gate__error" class="permission-gate__error" hidden></p>
+
+      <!-- Compy (js/guide.js), present even before the camera starts, so
+           the character feels like a constant companion rather than
+           something that only shows up once AR is running. js/guide.js
+           fills this container with its own `.guide` element -- this
+           wrapper only handles this screen's layout/spacing. -->
+      <div class="permission-gate__guide" id="guide-slot-gate"></div>
     </div>
 
     <!-- Live camera feed, filled in by js/ar-scene.js -> startCamera() only
@@ -84,6 +92,13 @@
         <span id="ar-progress-label" class="ar-progress">Route</span>
         <span class="ar-safety">Stay aware of your surroundings while walking.</span>
       </div>
+
+      <!-- Compy (js/guide.js) stands in the middle of the camera view,
+           roughly alongside the 3D arrow, and narrates the current step in
+           a more personable voice than the instruction card below. Its
+           walk-cycle animation runs while a route is in progress, and
+           switches to a celebration when you arrive (see js/ar-app.js). -->
+      <div class="ar-overlay__guide" id="guide-slot-overlay"></div>
 
       <div class="ar-instruction-card">
         <p class="ar-instruction-card__destination">Heading to <span id="ar-destination-label">…</span></p>

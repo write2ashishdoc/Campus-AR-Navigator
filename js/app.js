@@ -17,12 +17,14 @@ import { getQueryValue } from "./utils.js";
 import { getCheckpointById, getDestinationOptions } from "./data-service.js";
 import { buildArUrl, buildFallbackUrl } from "./route-service.js";
 import { renderCurrentLocation, renderDestinationMenu, renderInfoCard, renderStatus } from "./ui.js";
+import { mountGuide } from "./guide.js";
 
 // Grab the DOM containers once; every render*() call below just fills these in.
 const locationContainer = document.getElementById("current-location");
 const infoCardContainer = document.getElementById("info-card-slot");
 const menuContainer = document.getElementById("destination-menu");
 const fallbackLink = document.getElementById("fallback-link");
+const guideContainer = document.getElementById("guide-slot");
 
 async function init() {
   // Fall back to "main-gate" when the page is opened with no query string at
@@ -75,6 +77,53 @@ async function init() {
   // available in case the user's device/browser cannot run the AR camera
   // view, or they simply prefer a plain text route.
   fallbackLink.href = buildFallbackUrl(checkpointId);
+
+  // Compy greets the user, then gives a short tap-to-advance tour of every
+  // destination reachable from here -- this is what turns a plain "pick a
+  // destination" menu into something closer to a game character
+  // introducing the map, per the interactive-guide request this feature
+  // implements.
+  const guide = mountGuide(guideContainer, { state: checkpoint.type === "destination" ? "celebrate" : "idle" });
+  guide.sayQueue(buildGuideIntroLines(checkpoint, destinations));
+  if (checkpoint.type === "destination") {
+    // Settle back into a normal idle pose after the arrival celebration --
+    // the user hasn't started walking anywhere yet.
+    setTimeout(() => guide.setState("idle"), 1200);
+  }
+}
+
+/**
+ * Builds Compy's landing-page dialogue: a greeting for the current
+ * checkpoint, one line per nearby destination (using destinations.json's
+ * `intro` field), and a closing prompt. Kept as a pure function (no DOM
+ * access) so the dialogue content is easy to read and adjust on its own.
+ *
+ * @param {object} checkpoint - checkpoint record from campus.json.
+ * @param {object[]} destinations - destination records from destinations.json.
+ * @returns {string[]}
+ */
+function buildGuideIntroLines(checkpoint, destinations) {
+  const lines = [];
+
+  if (checkpoint.type === "destination") {
+    // The user scanned a destination's own QR code -- greet them as having
+    // arrived rather than re-explaining the place they're standing in.
+    lines.push(`You're at ${checkpoint.name}! ${checkpoint.description}`);
+  } else {
+    lines.push(checkpoint.guideNote || `Hi, I'm Compy! You're at ${checkpoint.name}.`);
+  }
+
+  for (const destination of destinations) {
+    lines.push(`${destination.icon} ${destination.name} -- ${destination.intro}`);
+  }
+
+  lines.push(
+    destinations.length > 0
+      ? "Pick a destination below and I'll walk you there!"
+      : "I don't have any destinations mapped from here yet -- try the fallback map."
+  );
+
+  return lines;
 }
 
 init();

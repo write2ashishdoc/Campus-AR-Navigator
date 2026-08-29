@@ -26,6 +26,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Campus WebAR Navigator</title>
   <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/guide.css" />
 </head>
 <body>
   <main class="page">
@@ -50,6 +51,12 @@
     <!-- Filled in by js/ui.js -> renderInfoCard(), only when the scanned
          checkpoint is itself a destination (e.g. Library). Empty otherwise. -->
     <section id="info-card-slot"></section>
+
+    <!-- Compy, the guide character (js/guide.js), mounted here by js/app.js.
+         On load Compy introduces the current checkpoint and gives a short,
+         tap-to-advance tour of the nearby destinations before the menu
+         below -- see js/app.js buildGuideIntroLines(). -->
+    <section class="guide-card" id="guide-slot"></section>
 
     <section>
       <h2 style="font-size:14px;margin:0 0 8px;color:#5a6072;">Where would you like to go?</h2>

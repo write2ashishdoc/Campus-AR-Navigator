@@ -1,0 +1,318 @@
+/* ---------------------------------------------------------------------------
+   guide.css
+
+   Styles + animations for Compy, the campus guide character (see
+   js/guide.js). Loaded by all three pages (index.html, ar.html,
+   fallback.html) so the SAME character and dialogue system appears
+   everywhere in the app.
+
+   DESIGN NOTE: Compy is built entirely from plain HTML <div>s styled with
+   CSS -- no image, sprite-sheet, or 3D model file. This keeps the
+   character lightweight (nothing to download but this stylesheet) and
+   fits the rest of the project's "code-only placeholders" approach. The
+   compass motif (circular body, N/E/S/W ticks, a wobbling needle) ties the
+   character back to the app's own 🧭 branding.
+
+   Compy has three animation STATES, switched by JS adding one of these
+   classes to the root .guide element:
+     .guide--idle      gentle bob, needle slowly "searching" for north
+     .guide--walk      legs/arms swing in a walk cycle (used during AR routes)
+     .guide--celebrate  a happy jump, used on arrival at a destination
+--------------------------------------------------------------------------- */
+
+.guide {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  cursor: pointer;
+  /* Removes the mobile "tap highlight" flash so tapping Compy to advance
+     dialogue feels like a UI interaction, not a link tap. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* --- Speech bubble ------------------------------------------------------ */
+
+.guide__bubble {
+  position: relative;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e1e5ee);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-height: 20px;
+  flex: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* The little triangular "tail" pointing from the bubble down to Compy's
+   head, drawn with the classic zero-width/height + colored-border trick
+   (no image needed). */
+.guide__bubble::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-top-color: var(--color-surface, #fff);
+  border-bottom: 0;
+  filter: drop-shadow(0 1px 0 var(--color-border, #e1e5ee));
+}
+
+.guide__bubble-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--color-text, #1a1d29);
+  /* A minimum height roughly matching two lines of text keeps the layout
+     from jumping while the typewriter effect (js/guide.js) is still
+     revealing characters. */
+  min-height: 2.6em;
+}
+
+.guide__bubble-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--color-text-muted, #5a6072);
+  text-align: right;
+}
+
+/* --- Sprite: the character itself --------------------------------------- */
+
+.guide__sprite {
+  position: relative;
+  width: 64px;
+  height: 78px;
+  flex: none;
+}
+
+.compy__shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 34px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.compy__body {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 32% 28%, #4d8bff, #0057ff 65%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 34, 119, 0.35);
+}
+
+/* North/east/south/west compass tick marks around the rim -- purely
+   decorative, but this is the detail that makes Compy read as a compass
+   rather than a generic blob. */
+.compy__tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.8);
+  transform-origin: 1px 23px; /* pivot at the body's centre (half of 46px) */
+}
+.compy__tick--n { transform: translate(-1px, -23px) rotate(0deg); }
+.compy__tick--e { transform: translate(-1px, -23px) rotate(90deg); }
+.compy__tick--s { transform: translate(-1px, -23px) rotate(180deg); }
+.compy__tick--w { transform: translate(-1px, -23px) rotate(270deg); }
+
+/* The compass needle: a thin diamond through the centre, one half red
+   (traditionally "points north"), one half white. It gently wobbles at
+   idle, as if always re-settling on north -- a small bit of personality
+   independent of the walk/celebrate states. */
+.compy__needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 26px;
+  margin-left: -1.5px;
+  margin-top: -13px;
+  transform-origin: 50% 50%;
+  animation: compy-needle-wobble 2.6s ease-in-out infinite;
+}
+.compy__needle::before,
+.compy__needle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 13px;
+}
+.compy__needle::before {
+  top: 0;
+  background: #ff5a5f;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+.compy__needle::after {
+  bottom: 0;
+  background: #ffffff;
+  clip-path: polygon(50% 100%, 100% 0%, 0% 0%);
+}
+
+.compy__face {
+  position: absolute;
+  left: 50%;
+  top: 21px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  z-index: 1;
+}
+
+.compy__eye {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #12162b;
+}
+
+.compy__mouth {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  width: 16px;
+  height: 9px;
+  transform: translateX(-50%);
+  border: 2.5px solid #12162b;
+  border-top: none;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-radius: 0 0 16px 16px;
+  z-index: 1;
+}
+
+.compy__arm {
+  position: absolute;
+  top: 24px;
+  width: 8px;
+  height: 18px;
+  border-radius: 5px;
+  background: #0041c4;
+  transform-origin: top center;
+}
+.compy__arm--left { left: 5px; transform: rotate(18deg); }
+.compy__arm--right { right: 5px; transform: rotate(-18deg); }
+
+.compy__leg {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  width: 8px;
+  height: 20px;
+  border-radius: 4px;
+  background: #0041c4;
+  transform-origin: top center;
+}
+.compy__leg--left { margin-left: -13px; }
+.compy__leg--right { margin-left: 5px; }
+
+/* --- State: idle ---------------------------------------------------------
+   Small vertical bob, as if breathing/waiting. The needle keeps wobbling
+   (its own always-on animation above) regardless of state. */
+.guide--idle .guide__sprite {
+  animation: compy-idle-bob 2.4s ease-in-out infinite;
+}
+
+/* --- State: walk -----------------------------------------------------
+   Legs swing opposite each other and arms counter-swing, a classic
+   walk-cycle illusion made from just two rotating rectangles per pair. */
+.guide--walk .guide__sprite {
+  animation: compy-idle-bob 0.5s ease-in-out infinite;
+}
+.guide--walk .compy__leg--left {
+  animation: compy-leg-swing 0.5s ease-in-out infinite;
+}
+.guide--walk .compy__leg--right {
+  animation: compy-leg-swing 0.5s ease-in-out infinite reverse;
+}
+.guide--walk .compy__arm--left {
+  animation: compy-arm-swing 0.5s ease-in-out infinite reverse;
+}
+.guide--walk .compy__arm--right {
+  animation: compy-arm-swing 0.5s ease-in-out infinite;
+}
+
+/* --- State: celebrate ------------------------------------------------
+   A happy hop with both arms thrown up, played when the user arrives at
+   their destination. */
+.guide--celebrate .guide__sprite {
+  animation: compy-celebrate-jump 0.6s ease-in-out infinite;
+}
+.guide--celebrate .compy__arm--left,
+.guide--celebrate .compy__arm--right {
+  animation: compy-arm-up 0.6s ease-in-out infinite;
+}
+.guide--celebrate .compy__needle {
+  animation: compy-needle-spin 0.6s linear infinite;
+}
+
+@keyframes compy-idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes compy-leg-swing {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes compy-arm-swing {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes compy-celebrate-jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-10px) scale(1.03); }
+  60% { transform: translateY(-10px) scale(1.03); }
+}
+
+@keyframes compy-arm-up {
+  0%, 100% { transform: rotate(-150deg); }
+  50% { transform: rotate(-165deg); }
+}
+
+@keyframes compy-needle-wobble {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes compy-needle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Respect users who have asked the OS to reduce motion: keep Compy present
+   and legible, just without the looping animations. */
+@media (prefers-reduced-motion: reduce) {
+  .guide__sprite,
+  .compy__leg,
+  .compy__arm,
+  .compy__needle {
+    animation: none !important;
+  }
+}
+
+/* --- Layout wrapper used on index.html and fallback.html, where Compy sits
+       in a normal card in the page flow (as opposed to ar.html, where a
+       dedicated rule in ar.css floats Compy over the camera view). --- */
+.guide-card {
+  background: var(--color-surface, #fff);
+  border-radius: var(--radius, 14px);
+  padding: var(--spacing, 16px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
